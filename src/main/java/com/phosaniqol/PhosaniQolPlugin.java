@@ -10,6 +10,7 @@ import com.phosaniqol.npcs.PhosaniNpc;
 import com.phosaniqol.npcs.PhosaniTotem;
 import com.phosaniqol.npcs.RangedHusk;
 import com.phosaniqol.npcs.Sleepwalker;
+import java.awt.Color;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -392,6 +393,12 @@ public class PhosaniQolPlugin extends Plugin
 			if (totemHudWidget != null && config.totemHud() != TotemHudStyle.DEFAULT)
 			{
 				totemHudWidget.setHidden(true);
+			}
+
+			var wv = client.getTopLevelWorldView();
+			if (wv != null)
+			{
+				wv.getScene().setMinLevel(config.hideLowerPlanes() ? wv.getPlane() : 0);
 			}
 		}
 	}

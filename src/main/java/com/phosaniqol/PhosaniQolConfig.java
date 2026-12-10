@@ -561,4 +561,16 @@ public interface PhosaniQolConfig extends Config
 	{
 		return new Color(255, 255, 0, 30);
 	}
+
+	@ConfigItem(
+		position = 3,
+		keyName = "hideLowerPlanes",
+		name = "Hide Lower Planes",
+		description = "",
+		section = otherSettings
+	)
+	default boolean hideLowerPlanes()
+	{
+		return false;
+	}
 }
