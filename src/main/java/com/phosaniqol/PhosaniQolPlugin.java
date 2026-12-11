@@ -25,6 +25,7 @@ import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
+import net.runelite.api.WorldView;
 import net.runelite.api.coords.WorldArea;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.BeforeRender;
@@ -378,7 +379,8 @@ public class PhosaniQolPlugin extends Plugin
 		}
 	}
 
-	@Subscribe
+	// run after low detail plugin to override its hide lower planes config option
+	@Subscribe(priority = -1)
 	public void onBeforeRender(BeforeRender beforeRender)
 	{
 		if (client.getVarbitValue(VarbitID.PLAYER_IS_IN_NIGHTMARE_CHALLENGE) == 1)
@@ -395,7 +397,7 @@ public class PhosaniQolPlugin extends Plugin
 				totemHudWidget.setHidden(true);
 			}
 
-			var wv = client.getTopLevelWorldView();
+			WorldView wv = client.getTopLevelWorldView();
 			if (wv != null)
 			{
 				wv.getScene().setMinLevel(config.hideLowerPlanes() ? wv.getPlane() : 0);
