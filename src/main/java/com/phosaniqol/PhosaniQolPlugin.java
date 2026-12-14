@@ -42,11 +42,14 @@ import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.lowmemory.LowMemoryConfig;
+import net.runelite.client.plugins.skybox.SkyboxPluginConfig;
 import net.runelite.client.ui.components.DragAndDropReorderPane;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.api.GameObject;
@@ -133,6 +136,9 @@ public class PhosaniQolPlugin extends Plugin
 
 	@Inject
 	private PhosaniQolTotemHud totemHud;
+
+	@Inject
+	private ConfigManager configManager;
 
 	@Getter
 	private final Map<Integer, PhosaniTotem> totems = new HashMap<>();
@@ -401,8 +407,28 @@ public class PhosaniQolPlugin extends Plugin
 			if (wv != null)
 			{
 				wv.getScene().setMinLevel(config.hideLowerPlanes() ? wv.getPlane() : 0);
+				client.setSkyboxColor(config.hideLowerPlanesColor().getRGB());
 			}
 		}
+		else if (!isSkyboxEnabled())
+		{
+			client.setSkyboxColor(Color.BLACK.getRGB());
+		}
+	}
+
+	private boolean isSkyboxEnabled()
+	{
+		String skybox = configManager.getConfiguration(RuneLiteConfig.GROUP_NAME, "skyboxplugin");
+		return Boolean.parseBoolean(skybox);
+	}
+
+	private Color getSkyboxColor()
+	{
+		if (isSkyboxEnabled())
+		{
+			return configManager.getConfig(SkyboxPluginConfig.class).customOverworldColor();
+		}
+		return Color.BLACK;
 	}
 
 	@Subscribe
