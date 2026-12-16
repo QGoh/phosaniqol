@@ -20,6 +20,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
@@ -48,9 +49,7 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.lowmemory.LowMemoryConfig;
 import net.runelite.client.plugins.skybox.SkyboxPluginConfig;
-import net.runelite.client.ui.components.DragAndDropReorderPane;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.api.GameObject;
 import net.runelite.api.events.GameObjectSpawned;
@@ -298,10 +297,6 @@ public class PhosaniQolPlugin extends Plugin
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged event)
 	{
-		if (event.getVarbitId() != HPBAR_HUD)
-		{
-			return;
-		}
 		if (client.getVarbitValue(VarbitID.PLAYER_IS_IN_NIGHTMARE_CHALLENGE) == 1 && phosaniBoss != null)
 		{
 			int shield = client.getVarbitValue(HPBAR_HUD);
@@ -389,6 +384,11 @@ public class PhosaniQolPlugin extends Plugin
 	@Subscribe(priority = -1)
 	public void onBeforeRender(BeforeRender beforeRender)
 	{
+		if (client.getGameState() != GameState.LOGGED_IN)
+		{
+			return;
+		}
+
 		if (client.getVarbitValue(VarbitID.PLAYER_IS_IN_NIGHTMARE_CHALLENGE) == 1)
 		{
 			Widget healthBarWidget = client.getWidget(InterfaceID.HpbarHud.HP);
@@ -403,32 +403,16 @@ public class PhosaniQolPlugin extends Plugin
 				totemHudWidget.setHidden(true);
 			}
 
-			WorldView wv = client.getTopLevelWorldView();
-			if (wv != null)
+			if (config.hideLowerPlanes())
 			{
-				wv.getScene().setMinLevel(config.hideLowerPlanes() ? wv.getPlane() : 0);
+				WorldView wv = client.getTopLevelWorldView();
+				if (wv != null)
+				{
+					wv.getScene().setMinLevel(wv.getPlane());
+				}
 				client.setSkyboxColor(config.hideLowerPlanesColor().getRGB());
 			}
 		}
-		else if (!isSkyboxEnabled())
-		{
-			client.setSkyboxColor(Color.BLACK.getRGB());
-		}
-	}
-
-	private boolean isSkyboxEnabled()
-	{
-		String skybox = configManager.getConfiguration(RuneLiteConfig.GROUP_NAME, "skyboxplugin");
-		return Boolean.parseBoolean(skybox);
-	}
-
-	private Color getSkyboxColor()
-	{
-		if (isSkyboxEnabled())
-		{
-			return configManager.getConfig(SkyboxPluginConfig.class).customOverworldColor();
-		}
-		return Color.BLACK;
 	}
 
 	@Subscribe
