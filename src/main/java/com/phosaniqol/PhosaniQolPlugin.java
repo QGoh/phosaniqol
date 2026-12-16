@@ -45,6 +45,7 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.plugins.Plugin;
@@ -412,6 +413,20 @@ public class PhosaniQolPlugin extends Plugin
 				}
 				client.setSkyboxColor(config.hideLowerPlanesColor().getRGB());
 			}
+		}
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged configChanged)
+	{
+		if (configChanged.getKey().equals("hideLowerPlanes"))
+		{
+			WorldView wv = client.getTopLevelWorldView();
+			if (wv != null)
+			{
+				wv.getScene().setMinLevel(0);
+			}
+			client.setSkyboxColor(0);
 		}
 	}
 
