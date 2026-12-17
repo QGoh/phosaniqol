@@ -10,7 +10,6 @@ import com.phosaniqol.npcs.PhosaniNpc;
 import com.phosaniqol.npcs.PhosaniTotem;
 import com.phosaniqol.npcs.RangedHusk;
 import com.phosaniqol.npcs.Sleepwalker;
-import java.awt.Color;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -20,7 +19,6 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
-import net.runelite.api.Constants;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
@@ -43,14 +41,12 @@ import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.skybox.SkyboxPluginConfig;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.api.GameObject;
 import net.runelite.api.events.GameObjectSpawned;
@@ -163,6 +159,7 @@ public class PhosaniQolPlugin extends Plugin
 	{
 		overlayManager.remove(overlay);
 		overlayManager.remove(totemHud);
+		showLowerPlanes();
 		clearAll();
 	}
 
@@ -298,10 +295,17 @@ public class PhosaniQolPlugin extends Plugin
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged event)
 	{
-		if (client.getVarbitValue(VarbitID.PLAYER_IS_IN_NIGHTMARE_CHALLENGE) == 1 && phosaniBoss != null)
+		if (client.getVarbitValue(VarbitID.PLAYER_IS_IN_NIGHTMARE_CHALLENGE) == 1)
 		{
-			int shield = client.getVarbitValue(HPBAR_HUD);
-			phosaniBoss.setCurrentHealth(shield);
+			if (phosaniBoss != null)
+			{
+				int shield = client.getVarbitValue(HPBAR_HUD);
+				phosaniBoss.setCurrentHealth(shield);
+			}
+		}
+		else
+		{
+			showLowerPlanes();
 		}
 	}
 
@@ -406,12 +410,7 @@ public class PhosaniQolPlugin extends Plugin
 
 			if (config.hideLowerPlanes())
 			{
-				WorldView wv = client.getTopLevelWorldView();
-				if (wv != null)
-				{
-					wv.getScene().setMinLevel(wv.getPlane());
-				}
-				client.setSkyboxColor(config.hideLowerPlanesColor().getRGB());
+				hideLowerPlanes();
 			}
 		}
 	}
@@ -421,12 +420,7 @@ public class PhosaniQolPlugin extends Plugin
 	{
 		if (configChanged.getKey().equals("hideLowerPlanes"))
 		{
-			WorldView wv = client.getTopLevelWorldView();
-			if (wv != null)
-			{
-				wv.getScene().setMinLevel(0);
-			}
-			client.setSkyboxColor(0);
+			showLowerPlanes();
 		}
 	}
 
@@ -453,6 +447,27 @@ public class PhosaniQolPlugin extends Plugin
 			GameObject object = event.getGameObject();
 			spores.removeIf(spore -> spore.getGameObject() == object);
 		}
+	}
+
+
+	private void showLowerPlanes()
+	{
+		WorldView wv = client.getTopLevelWorldView();
+		if (wv != null)
+		{
+			wv.getScene().setMinLevel(0);
+		}
+		client.setSkyboxColor(0);
+	}
+
+	private void hideLowerPlanes()
+	{
+		WorldView wv = client.getTopLevelWorldView();
+		if (wv != null)
+		{
+			wv.getScene().setMinLevel(wv.getPlane());
+		}
+		client.setSkyboxColor(config.hideLowerPlanesColor().getRGB());
 	}
 
 	private void clearAll()
