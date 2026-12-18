@@ -79,7 +79,11 @@ public enum AttackType
 	), (d) -> 2),
 	UNDEAD_GRASP(ImmutableSet.of(
 		AnimationID.HUMAN_SPELLCAST_GRASP
-	), (d) -> 1);
+	), (d) -> 1),
+	ZORYAS_TOME(ImmutableSet.of(
+		AnimationID.TFA_HUMAN_ZORYA_TOME_ATTACK,
+		AnimationID.TFA_HUMAN_ZORYA_TOME_SPECIAL_ATTACK
+	), (d) -> (d < 5) ? 1 : 2);
 
 	private final Set<Integer> animationIds;
 	private final Function<Integer, Integer> hitDelay;
